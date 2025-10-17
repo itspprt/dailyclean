@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Daily Photo Tracker Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Variabel Warna & Style (Sama seperti versi elegan sebelumnya) */
+        :root {
+            --primary-color: #007bff;
+            --secondary-color: #6c757d;
+            --background-light: #f8f9fa;
+            --text-dark: #343a40;
+            --border-light: #dee2e6;
+            --success-color: #28a745;
+            --error-color: #dc3545;
+        }
+
+        /* RESET & Dasar */
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            margin: 0; 
+            padding: 0;
+            background-color: var(--background-light);
+            color: var(--text-dark);
+        }
+        .container { 
+            max-width: 900px; 
+            margin: 40px auto; 
+            padding: 20px;
+            background-color: white;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            border-radius: 12px;
+        }
+
+        /* Header */
+        h1 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 30px;
+            font-weight: 700;
+            border-bottom: 3px solid var(--primary-color);
+            padding-bottom: 10px;
+        }
+
+        /* Bagian */
+        .section { 
+            margin-bottom: 30px; 
+            padding: 25px; 
+            border: 1px solid var(--border-light); 
+            border-radius: 8px;
+            background: #fff;
+            transition: box-shadow 0.3s ease;
+        }
+        .section:hover {
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        h2 { 
+            font-size: 1.5rem; 
+            color: var(--secondary-color);
+            margin-top: 0;
+            font-weight: 600;
+        }
+
+        /* Kontrol Form & Input */
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+        input[type="date"],
+        input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border-light);
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+        input[type="file"] {
+            padding: 10px 0;
+        }
+        
+        /* Tombol */
+        input[type="submit"],
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background-color 0.3s ease, transform 0.1s ease;
+        }
+        input[type="submit"]:hover,
+        button:hover {
+            background-color: #0056b3;
+            transform: translateY(-1px);
+        }
+        
+        /* Grid Foto */
+        .photo-grid { 
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 15px; 
+            margin-top: 15px;
+        }
+        .photo-grid img { 
+            width: 100%; 
+            height: 180px;
+            object-fit: cover; 
+            border: 3px solid white; 
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            transition: transform 0.2s ease;
+            cursor: zoom-in;
+        }
+        .photo-grid img:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Garis Pemisah */
+        hr {
+            border: 0;
+            height: 1px;
+            background-image: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(0, 123, 255, 0.5), rgba(0, 0, 0, 0));
+            margin: 40px 0;
+        }
+        
+        /* Tampilan Status (Notifikasi) */
+        .status-message {
+            padding: 10px 15px;
+            border-radius: 4px;
+            margin-top: 15px;
+            font-weight: 600;
+            display: none; /* Sembunyikan secara default */
+        }
+        .status-success {
+            background-color: #d4edda;
+            color: var(--success-color);
+            border: 1px solid #c3e6cb;
+        }
+        .status-error {
+            background-color: #f8d7da;
+            color: var(--error-color);
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Sistem Daily Photo Tracker Pro 📸</h1>
+
+        <div class="section">
+            <h2>Upload Foto Harian</h2>
+            <form action="upload.php" method="POST" enctype="multipart/form-data">
+                <div style="display: flex; gap: 20px; align-items: flex-end;">
+                    <div style="flex-grow: 1;">
+                        <label for="tanggal">Tanggal Aktivitas:</label>
+                        <input type="date" id="tanggal" name="tanggal" required value="<?php echo date('Y-m-d'); ?>">
+                    </div>
+                    <div style="flex-grow: 2;">
+                        <label for="fileToUpload">Pilih Foto:</label>
+                        <input type="file" name="fileToUpload" id="fileToUpload" accept="image/*" required>
+                    </div>
+                    <input type="submit" value="Upload & Simpan" name="submit" style="flex-shrink: 0; height: 44px; margin-bottom: 15px;">
+                </div>
+            </form>
+            <div id="upload-status" class="status-message"></div>
+        </div>
+        
+        <hr>
+
+        <div class="section">
+            <h2>Lihat Foto Daily Cleaning</h2>
+            <div style="display: flex; gap: 10px; align-items: flex-end; margin-bottom: 20px;">
+                <div style="flex-grow: 1;">
+                    <label for="viewDate">Pilih Tanggal Data:</label>
+                    <input type="date" id="viewDate" value="<?php echo date('Y-m-d'); ?>" onchange="loadPhotos()">
+                </div>
+                <button onclick="loadPhotos()" style="flex-shrink: 0; height: 44px; margin-bottom: 15px;">
+                    📅 Tampilkan Foto
+                </button>
+            </div>
+            
+            <div class="photo-grid" id="photo-viewer">
+                <p style="grid-column: 1 / -1;">Memuat foto hari ini...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Fungsi untuk memuat dan menampilkan foto (menggunakan Fetch API)
+        function loadPhotos() {
+            const date = document.getElementById('viewDate').value;
+            const viewer = document.getElementById('photo-viewer');
+            viewer.innerHTML = '<p style="grid-column: 1 / -1;">Memuat foto...</p>';
+
+            fetch(`list_photos.php?date=${date}`)
+                .then(response => response.json())
+                .then(data => {
+                    viewer.innerHTML = '';
+                    if (data.status === 'success') {
+                        if (data.files.length > 0) {
+                            data.files.forEach(file => {
+                                const img = document.createElement('img');
+                                img.src = `uploads/${file}`;
+                                img.alt = `Foto: ${file}`;
+                                // Tambahkan event listener untuk tampilan foto besar (opsional)
+                                img.onclick = () => window.open(img.src, '_blank');
+                                viewer.appendChild(img);
+                            });
+                        } else {
+                            viewer.innerHTML = '<p style="grid-column: 1 / -1;">Tidak ada foto yang diupload pada tanggal ini.</p>';
+                        }
+                    } else {
+                        viewer.innerHTML = `<p style="grid-column: 1 / -1; color: var(--error-color);">Error: ${data.message}</p>`;
+                    }
+                })
+                .catch(error => {
+                    viewer.innerHTML = `<p style="grid-column: 1 / -1; color: var(--error-color);">Gagal memuat data: ${error.message}</p>`;
+                });
+        }
+
+        // Fungsi untuk menampilkan notifikasi status upload
+        function showStatus(isSuccess, message) {
+            const statusElement = document.getElementById('upload-status');
+            statusElement.textContent = message;
+            statusElement.className = 'status-message';
+            
+            if (isSuccess) {
+                statusElement.classList.add('status-success');
+            } else {
+                statusElement.classList.add('status-error');
+            }
+            statusElement.style.display = 'block';
+
+            // Hilangkan pesan setelah 5 detik
+            setTimeout(() => {
+                statusElement.style.display = 'none';
+                statusElement.textContent = '';
+                // Hapus parameter URL setelah notifikasi hilang
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }, 5000);
+        }
+
+        // Cek parameter status dari URL setelah upload
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const status = urlParams.get('status');
+            const message = urlParams.get('message');
+            
+            if (status === 'success') {
+                showStatus(true, '✅ Foto berhasil diunggah!');
+                loadPhotos(); // Muat ulang foto setelah upload berhasil
+            } else if (status === 'error' && message) {
+                showStatus(false, `❌ Gagal Upload: ${decodeURIComponent(message)}`);
+            }
+            
+            loadPhotos(); // Muat foto hari ini saat pertama kali halaman dibuka
+        });
+
+    </script>
+</body>
+</html>
